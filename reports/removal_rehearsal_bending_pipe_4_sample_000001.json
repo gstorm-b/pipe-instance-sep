@@ -1,0 +1,329 @@
+{
+  "timestamp": "2026-07-08T00:26:30",
+  "raw_sample": "D:\\Project\\6d-pose-estimation\\synthetic-data\\bending_pipe_4\\sample_000001",
+  "n_parts_removed": 34,
+  "skipped_small_instances": [
+    1,
+    5,
+    6,
+    9,
+    10,
+    14
+  ],
+  "noise_m": 0.0005,
+  "dropout": 0.03,
+  "iou_threshold": 0.9,
+  "parts": [
+    {
+      "instance_id": 30,
+      "step": 1,
+      "visible_px": 1255,
+      "step_iou": 0.9864,
+      "frame0_iou": 0.9864,
+      "gt_taper_fraction": 0.0008,
+      "pass": true
+    },
+    {
+      "instance_id": 32,
+      "step": 2,
+      "visible_px": 2716,
+      "step_iou": 0.9906,
+      "frame0_iou": 0.9621,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 26,
+      "step": 3,
+      "visible_px": 2701,
+      "step_iou": 0.985,
+      "frame0_iou": 0.9602,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 38,
+      "step": 4,
+      "visible_px": 2639,
+      "step_iou": 0.9918,
+      "frame0_iou": 0.9574,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 33,
+      "step": 5,
+      "visible_px": 2721,
+      "step_iou": 0.9862,
+      "frame0_iou": 0.9574,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 25,
+      "step": 6,
+      "visible_px": 2294,
+      "step_iou": 0.9884,
+      "frame0_iou": 0.9519,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 20,
+      "step": 7,
+      "visible_px": 1857,
+      "step_iou": 0.9584,
+      "frame0_iou": 0.933,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 29,
+      "step": 8,
+      "visible_px": 2399,
+      "step_iou": 0.9861,
+      "frame0_iou": 0.9633,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 28,
+      "step": 9,
+      "visible_px": 2094,
+      "step_iou": 0.9147,
+      "frame0_iou": 0.8912,
+      "gt_taper_fraction": 0.0,
+      "pass": false
+    },
+    {
+      "instance_id": 36,
+      "step": 10,
+      "visible_px": 2385,
+      "step_iou": 0.991,
+      "frame0_iou": 0.9613,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 37,
+      "step": 11,
+      "visible_px": 1787,
+      "step_iou": 0.9813,
+      "frame0_iou": 0.947,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 35,
+      "step": 12,
+      "visible_px": 2323,
+      "step_iou": 0.9921,
+      "frame0_iou": 0.9643,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 40,
+      "step": 13,
+      "visible_px": 2492,
+      "step_iou": 0.991,
+      "frame0_iou": 0.9648,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 18,
+      "step": 14,
+      "visible_px": 1894,
+      "step_iou": 0.9772,
+      "frame0_iou": 0.9514,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 27,
+      "step": 15,
+      "visible_px": 2448,
+      "step_iou": 0.9895,
+      "frame0_iou": 0.9539,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 15,
+      "step": 16,
+      "visible_px": 1793,
+      "step_iou": 0.9535,
+      "frame0_iou": 0.9244,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 13,
+      "step": 17,
+      "visible_px": 1246,
+      "step_iou": 0.8827,
+      "frame0_iou": 0.864,
+      "gt_taper_fraction": 0.0,
+      "pass": false
+    },
+    {
+      "instance_id": 39,
+      "step": 18,
+      "visible_px": 2382,
+      "step_iou": 0.9888,
+      "frame0_iou": 0.9531,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 11,
+      "step": 19,
+      "visible_px": 1481,
+      "step_iou": 0.8823,
+      "frame0_iou": 0.8643,
+      "gt_taper_fraction": 0.0,
+      "pass": false
+    },
+    {
+      "instance_id": 22,
+      "step": 20,
+      "visible_px": 1458,
+      "step_iou": 0.9874,
+      "frame0_iou": 0.9552,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 23,
+      "step": 21,
+      "visible_px": 2474,
+      "step_iou": 0.9901,
+      "frame0_iou": 0.9631,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 19,
+      "step": 22,
+      "visible_px": 1554,
+      "step_iou": 0.9876,
+      "frame0_iou": 0.9608,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 3,
+      "step": 23,
+      "visible_px": 1598,
+      "step_iou": 0.9842,
+      "frame0_iou": 0.9558,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 12,
+      "step": 24,
+      "visible_px": 2253,
+      "step_iou": 0.9909,
+      "frame0_iou": 0.9587,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 2,
+      "step": 25,
+      "visible_px": 1404,
+      "step_iou": 0.9658,
+      "frame0_iou": 0.9295,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 24,
+      "step": 26,
+      "visible_px": 1890,
+      "step_iou": 0.9514,
+      "frame0_iou": 0.9213,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 34,
+      "step": 27,
+      "visible_px": 1916,
+      "step_iou": 0.981,
+      "frame0_iou": 0.9475,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 4,
+      "step": 28,
+      "visible_px": 1248,
+      "step_iou": 0.8841,
+      "frame0_iou": 0.8527,
+      "gt_taper_fraction": 0.0,
+      "pass": false
+    },
+    {
+      "instance_id": 8,
+      "step": 29,
+      "visible_px": 1909,
+      "step_iou": 0.9783,
+      "frame0_iou": 0.946,
+      "gt_taper_fraction": 0.0005,
+      "pass": true
+    },
+    {
+      "instance_id": 7,
+      "step": 30,
+      "visible_px": 1637,
+      "step_iou": 0.9833,
+      "frame0_iou": 0.9565,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 31,
+      "step": 31,
+      "visible_px": 2368,
+      "step_iou": 0.9897,
+      "frame0_iou": 0.9605,
+      "gt_taper_fraction": 0.0038,
+      "pass": true
+    },
+    {
+      "instance_id": 21,
+      "step": 32,
+      "visible_px": 1796,
+      "step_iou": 0.9864,
+      "frame0_iou": 0.9563,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 16,
+      "step": 33,
+      "visible_px": 1890,
+      "step_iou": 0.9859,
+      "frame0_iou": 0.9447,
+      "gt_taper_fraction": 0.0021,
+      "pass": true
+    },
+    {
+      "instance_id": 17,
+      "step": 34,
+      "visible_px": 1926,
+      "step_iou": 0.9893,
+      "frame0_iou": 0.9499,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    }
+  ],
+  "min_step_iou": 0.8823,
+  "min_frame0_iou": 0.8527,
+  "sequence_warnings": [],
+  "pass": false,
+  "note": "single-layer render limitation: removal fills with the bin-floor plane, so (a) surfaces revealed under a removed part cannot show the true under-part, and (b) a deep part's region hidden by an ALREADY-REMOVED occluder stays floor-fill instead of unifying with the part - its mask stays fragmented and sub-min fragments are lost. At the real cell those pixels show the part itself and the mask is whole. True stacked reveals + occluder-gated satellite rescue are covered exactly by tests/test_removal_diff.py."
+}

@@ -1,0 +1,178 @@
+{
+  "timestamp": "2026-07-08T00:26:23",
+  "raw_sample": "D:\\Project\\6d-pose-estimation\\synthetic-data\\bending_pipe_1\\sample_000000",
+  "n_parts_removed": 18,
+  "skipped_small_instances": [],
+  "noise_m": 0.0005,
+  "dropout": 0.03,
+  "iou_threshold": 0.9,
+  "parts": [
+    {
+      "instance_id": 11,
+      "step": 1,
+      "visible_px": 2254,
+      "step_iou": 0.9874,
+      "frame0_iou": 0.9874,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 14,
+      "step": 2,
+      "visible_px": 2291,
+      "step_iou": 0.9803,
+      "frame0_iou": 0.9595,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 17,
+      "step": 3,
+      "visible_px": 2384,
+      "step_iou": 0.991,
+      "frame0_iou": 0.9613,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 15,
+      "step": 4,
+      "visible_px": 2170,
+      "step_iou": 0.9929,
+      "frame0_iou": 0.9644,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 8,
+      "step": 5,
+      "visible_px": 2397,
+      "step_iou": 0.9855,
+      "frame0_iou": 0.9552,
+      "gt_taper_fraction": 0.0042,
+      "pass": true
+    },
+    {
+      "instance_id": 6,
+      "step": 6,
+      "visible_px": 2361,
+      "step_iou": 0.9922,
+      "frame0_iou": 0.961,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 3,
+      "step": 7,
+      "visible_px": 2350,
+      "step_iou": 0.9875,
+      "frame0_iou": 0.96,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 13,
+      "step": 8,
+      "visible_px": 2339,
+      "step_iou": 0.9899,
+      "frame0_iou": 0.9594,
+      "gt_taper_fraction": 0.0077,
+      "pass": true
+    },
+    {
+      "instance_id": 16,
+      "step": 9,
+      "visible_px": 2347,
+      "step_iou": 0.9939,
+      "frame0_iou": 0.9624,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 2,
+      "step": 10,
+      "visible_px": 2226,
+      "step_iou": 0.9894,
+      "frame0_iou": 0.9592,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 4,
+      "step": 11,
+      "visible_px": 1632,
+      "step_iou": 0.9384,
+      "frame0_iou": 0.9097,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 18,
+      "step": 12,
+      "visible_px": 2253,
+      "step_iou": 0.9869,
+      "frame0_iou": 0.9589,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 1,
+      "step": 13,
+      "visible_px": 2315,
+      "step_iou": 0.9899,
+      "frame0_iou": 0.9616,
+      "gt_taper_fraction": 0.0004,
+      "pass": true
+    },
+    {
+      "instance_id": 5,
+      "step": 14,
+      "visible_px": 2282,
+      "step_iou": 0.9771,
+      "frame0_iou": 0.9492,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 9,
+      "step": 15,
+      "visible_px": 2201,
+      "step_iou": 0.9829,
+      "frame0_iou": 0.9546,
+      "gt_taper_fraction": 0.0,
+      "pass": true
+    },
+    {
+      "instance_id": 12,
+      "step": 16,
+      "visible_px": 2284,
+      "step_iou": 0.9861,
+      "frame0_iou": 0.9529,
+      "gt_taper_fraction": 0.0022,
+      "pass": true
+    },
+    {
+      "instance_id": 7,
+      "step": 17,
+      "visible_px": 2223,
+      "step_iou": 0.9885,
+      "frame0_iou": 0.9595,
+      "gt_taper_fraction": 0.0094,
+      "pass": true
+    },
+    {
+      "instance_id": 10,
+      "step": 18,
+      "visible_px": 1905,
+      "step_iou": 0.9778,
+      "frame0_iou": 0.9493,
+      "gt_taper_fraction": 0.001,
+      "pass": true
+    }
+  ],
+  "min_step_iou": 0.9384,
+  "min_frame0_iou": 0.9097,
+  "sequence_warnings": [],
+  "pass": true,
+  "note": "single-layer render limitation: removal fills with the bin-floor plane, so (a) surfaces revealed under a removed part cannot show the true under-part, and (b) a deep part's region hidden by an ALREADY-REMOVED occluder stays floor-fill instead of unifying with the part - its mask stays fragmented and sub-min fragments are lost. At the real cell those pixels show the part itself and the mask is whole. True stacked reveals + occluder-gated satellite rescue are covered exactly by tests/test_removal_diff.py."
+}

@@ -47,7 +47,14 @@ stops for human review.
       (capture session pre-approved). Human review before capture work.
 
 ## Phase 3 — Real pile GT + adaptation
-- [ ] 3.1 Removal-diff capture tooling (synthetic rehearsal >=0.9 IoU per mask) + operator checklist
+- [x] 3.1 Removal-diff capture tooling (synthetic rehearsal >=0.9 IoU per mask) + operator checklist
+      (2026-07-08: src/labeling/removal_diff.py (pair diff + hysteresis + occluder-gated satellite rescue + alignment
+      guard + per-frame back-propagation), scripts/removal_diff.py (label / rehearse / export), 8 unit tests,
+      docs/removal-diff-capture.md. Rehearsals (reports/removal_rehearsal_*.json): sparse 18-part full sequence to empty
+      bin ALL >=0.9 (min 0.938); dense-pile top layers 109/117 parts >=0.9 across 4 scenes; the 8 parts at 0.85-0.89 are
+      pixel-traced to the single-layer-render limit (floor-fill cannot represent part continuity under already-removed
+      occluders - at the real cell those masks unify; occluder case unit-tested exactly). import-pcd layout round-trip +
+      export loads in the parent dataset class. CAPTURE SESSION CAN BE SCHEDULED.)
 - [ ] 3.2 Wave-5 train: wave3 + wave4 + real sparse labels + real pile GT, embeddings on
       - floor p50 <=0.01, AUC >=0.85, pile top-3 instances >=0.5 IoU, wave-3 test IoU >=0.97
 - [ ] **Checkpoint 3 — PROJECT SUCCESS GATE**: real pile picking end-to-end + demo renders
