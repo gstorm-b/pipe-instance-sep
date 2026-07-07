@@ -20,6 +20,7 @@ real_eval:
 checkpoints:
   wave3_best: experiments/pointnet2_instance_bending_pipe_wave3_20260705_151900/checkpoints/best.pt
   wave4_full_best: experiments/pointnet2_instance_bending_pipe_wave4_full_20260706_223817/checkpoints/best.pt
+  wave3b_best: experiments/pointnet2_instance_bending_pipe_wave3b_20260705_184514/checkpoints/best.pt  # floor_p50 reference
 
 # Frozen reference numbers (Task 0.2 must reproduce these before any training)
 baselines:
