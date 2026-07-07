@@ -1,0 +1,13 @@
+# Reference environment (matches the parent repo's working env on the dev box).
+# torch is installed with the CUDA build, e.g.:
+#   pip install torch==2.12.* --index-url https://download.pytorch.org/whl/cu126
+# pytorch3d must match the installed torch build (used by the pointnet2 ops backend).
+torch>=2.12
+numpy
+scipy
+scikit-learn
+open3d>=0.19
+PyYAML
+pytest
+# Optional but planned for Task 1.2 (embedding clustering):
+hdbscan

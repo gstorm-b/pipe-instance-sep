@@ -1,0 +1,42 @@
+# pipe-instance-sep project configuration.
+#
+# The parent repo supplies datasets, real-eval sets, checkpoints, and the
+# evaluation harness; this project only trains/replaces the instance-
+# separation stage. Adjust parent_repo if the checkout lives elsewhere.
+
+parent_repo: D:/Project/6d-pose-estimation
+
+# Inherited data (paths relative to parent_repo)
+datasets:
+  wave3_raycast: processed-data/pointnet2_semseg_bending_pipe_wave3        # 1218 samples, clean depth
+  wave4_sgm: processed-data/pointnet2_semseg_bending_pipe_wave4            # 197 samples, SGM stereo-sim depth
+  wave34_mixed: processed-data/pointnet2_semseg_bending_pipe_wave4_full    # hardlinked mix used by wave-4 training
+  real_pseudolabel: processed-data/real_bending_pseudolabel                # 220 classical-labeled real samples
+
+real_eval:
+  bending: real-data/bending_real          # 6 frames; 0003/0004 = held-out piles
+  # curve/long stay out of scope until Checkpoint 3 (owner decision 2026-07-07)
+
+checkpoints:
+  wave3_best: experiments/pointnet2_instance_bending_pipe_wave3_20260705_151900/checkpoints/best.pt
+  wave4_full_best: experiments/pointnet2_instance_bending_pipe_wave4_full_20260706_223817/checkpoints/best.pt
+
+# Frozen reference numbers (Task 0.2 must reproduce these before any training)
+baselines:
+  synthetic_wave3_test:
+    object_iou: 0.982
+    instance_precision: 0.895
+    instance_recall: 0.930
+    instance_mean_iou: 0.900
+  real_frame_0000:
+    voting_instances: [2, 4]     # range across eps sweep; 8 pipes visible
+    classical_instances: 8
+  semantic_transfer:
+    auc_wave4: 0.83
+    floor_p50_wave3b: 0.001
+
+# Performance budget (owner decision 2026-07-07)
+perf:
+  production_stage_budget_s: 1.0     # separation stage total on production hardware
+  devbox_stage_budget_s: 1.5         # proxy on this machine
+  devbox_clustering_budget_ms: 300   # clustering step alone @ 16k-point scene
