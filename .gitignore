@@ -7,6 +7,10 @@ __pycache__/
 # Training outputs (large; reports/*.json are the tracked record)
 experiments/
 
+# Gate-run side outputs (regenerable; the JSON per run is the record)
+reports/*.log
+reports/previews/
+
 # Editor/OS noise
 .vscode/
 .idea/

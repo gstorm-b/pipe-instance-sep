@@ -167,6 +167,316 @@ def refine_instance_labels_two_stage(
 
 
 @dataclass(frozen=True)
+class EmbeddingClusteringConfig:
+    """Task 1.2: cluster foreground points in `[embedding, xyz * w_xyz]` space.
+
+    `w_xyz = 0` clusters in pure embedding space. Units: embeddings are trained
+    with `delta_var 0.5` / `delta_dist 1.5`, so same-instance points sit within
+    ~0.5 of their mean and instance means >= ~3.0 apart; xyz is metres.
+    """
+
+    object_probability_threshold: float = 0.5
+    w_xyz: float = 0.0
+    algorithm: str = "hdbscan"            # hdbscan | dbscan (auto-falls back)
+    hdbscan_min_cluster_size: int = 32
+    hdbscan_min_samples: int | None = None
+    dbscan_eps_e: float = 0.75            # eps in concat-space units (dbscan path)
+    dbscan_min_samples: int = 8
+    min_cluster_points: int = 32
+    noise_assign_max_distance: float = 1.5  # cap for nearest-cluster assignment; <=0 = unlimited
+    # Perf guard: fit the density clusterer on at most this many foreground
+    # points, then assign the rest to the nearest cluster centroid. Measured on
+    # the dev box (8-D): HDBSCAN ~360 ms @2500 pts but >1 s @4000; DBSCAN ~110 ms
+    # @2500. The 300 ms budget makes the cap load-bearing, not cosmetic.
+    max_fit_points: int = 2500
+    seed: int = 7
+
+    @classmethod
+    def from_mapping(cls, value: dict[str, Any] | None) -> "EmbeddingClusteringConfig":
+        config = value or {}
+        min_samples = config.get("hdbscan_min_samples", cls.hdbscan_min_samples)
+        return cls(
+            object_probability_threshold=float(config.get("object_probability_threshold", cls.object_probability_threshold)),
+            w_xyz=float(config.get("w_xyz", cls.w_xyz)),
+            algorithm=str(config.get("algorithm", cls.algorithm)),
+            hdbscan_min_cluster_size=int(config.get("hdbscan_min_cluster_size", cls.hdbscan_min_cluster_size)),
+            hdbscan_min_samples=None if min_samples is None else int(min_samples),
+            dbscan_eps_e=float(config.get("dbscan_eps_e", cls.dbscan_eps_e)),
+            dbscan_min_samples=int(config.get("dbscan_min_samples", cls.dbscan_min_samples)),
+            min_cluster_points=int(config.get("min_cluster_points", cls.min_cluster_points)),
+            noise_assign_max_distance=float(config.get("noise_assign_max_distance", cls.noise_assign_max_distance)),
+            max_fit_points=int(config.get("max_fit_points", cls.max_fit_points)),
+            seed=int(config.get("seed", cls.seed)),
+        )
+
+
+@dataclass(frozen=True)
+class FusionClusteringConfig:
+    """Task 2.1: cluster in joint `[voted_center / s_c, embedding / s_e]` space.
+
+    `center_scale_m` (s_c) is roughly the vote-cloud radius of one object in
+    metres; `embedding_scale` (s_e) rescales the trained embedding units. The
+    optional two-stage merge/split refiner (PS6D-style) stays behind a flag and
+    needs `object_diameter_m` to be set.
+    """
+
+    object_probability_threshold: float = 0.5
+    center_scale_m: float = 0.02
+    embedding_scale: float = 1.0
+    algorithm: str = "hdbscan"
+    hdbscan_min_cluster_size: int = 32
+    hdbscan_min_samples: int | None = None
+    dbscan_eps_e: float = 0.75
+    dbscan_min_samples: int = 8
+    min_cluster_points: int = 32
+    noise_assign_max_distance: float = 1.5
+    max_fit_points: int = 2500                # see EmbeddingClusteringConfig note
+    seed: int = 7
+    two_stage: dict[str, Any] | None = None   # TwoStageClusteringConfig mapping; enabled flag inside
+    object_diameter_m: float = 0.0
+
+    @classmethod
+    def from_mapping(cls, value: dict[str, Any] | None) -> "FusionClusteringConfig":
+        config = value or {}
+        min_samples = config.get("hdbscan_min_samples", cls.hdbscan_min_samples)
+        two_stage = config.get("two_stage", cls.two_stage)
+        return cls(
+            object_probability_threshold=float(config.get("object_probability_threshold", cls.object_probability_threshold)),
+            center_scale_m=float(config.get("center_scale_m", cls.center_scale_m)),
+            embedding_scale=float(config.get("embedding_scale", cls.embedding_scale)),
+            algorithm=str(config.get("algorithm", cls.algorithm)),
+            hdbscan_min_cluster_size=int(config.get("hdbscan_min_cluster_size", cls.hdbscan_min_cluster_size)),
+            hdbscan_min_samples=None if min_samples is None else int(min_samples),
+            dbscan_eps_e=float(config.get("dbscan_eps_e", cls.dbscan_eps_e)),
+            dbscan_min_samples=int(config.get("dbscan_min_samples", cls.dbscan_min_samples)),
+            min_cluster_points=int(config.get("min_cluster_points", cls.min_cluster_points)),
+            noise_assign_max_distance=float(config.get("noise_assign_max_distance", cls.noise_assign_max_distance)),
+            max_fit_points=int(config.get("max_fit_points", cls.max_fit_points)),
+            seed=int(config.get("seed", cls.seed)),
+            two_stage=dict(two_stage) if isinstance(two_stage, dict) else two_stage,
+            object_diameter_m=float(config.get("object_diameter_m", cls.object_diameter_m)),
+        )
+
+
+def _cluster_feature_space(
+    features: np.ndarray,
+    *,
+    algorithm: str,
+    hdbscan_min_cluster_size: int,
+    hdbscan_min_samples: int | None,
+    dbscan_eps: float,
+    dbscan_min_samples: int,
+) -> tuple[np.ndarray, str]:
+    """Raw clustering (-1 = noise) in an arbitrary feature space."""
+
+    if algorithm == "hdbscan":
+        try:
+            from sklearn.cluster import HDBSCAN
+
+            model = HDBSCAN(
+                min_cluster_size=int(hdbscan_min_cluster_size),
+                min_samples=None if hdbscan_min_samples is None else int(hdbscan_min_samples),
+            )
+            return model.fit_predict(features).astype(np.int64), "hdbscan"
+        except ImportError:
+            pass  # fall through to DBSCAN
+    return _dbscan(features, dbscan_eps, dbscan_min_samples), "dbscan"
+
+
+def _cluster_foreground_features(
+    features: np.ndarray,
+    object_mask: np.ndarray,
+    *,
+    algorithm: str,
+    hdbscan_min_cluster_size: int,
+    hdbscan_min_samples: int | None,
+    dbscan_eps: float,
+    dbscan_min_samples: int,
+    min_cluster_points: int,
+    noise_assign_max_distance: float,
+    max_fit_points: int,
+    seed: int,
+) -> dict[str, Any]:
+    """Shared engine: fit on (subsampled) foreground, assign leftovers to the
+    nearest accepted cluster centroid in feature space, compact ids by size."""
+
+    n_points = features.shape[0]
+    point_labels = np.zeros(n_points, dtype=np.int64)
+    raw_labels = np.full(n_points, -1, dtype=np.int64)
+    fg_idx = np.flatnonzero(object_mask)
+    if fg_idx.size == 0:
+        return {"instance_labels": point_labels, "raw_cluster_labels": raw_labels,
+                "cluster_count": 0, "algorithm_effective": algorithm, "fit_point_count": 0}
+
+    rng = np.random.default_rng(seed)
+    if fg_idx.size > max_fit_points > 0:
+        fit_local = np.sort(rng.choice(fg_idx.size, size=max_fit_points, replace=False))
+    else:
+        fit_local = np.arange(fg_idx.size)
+    fit_idx = fg_idx[fit_local]
+    fit_features = features[fit_idx]
+
+    raw_fit, algorithm_effective = _cluster_feature_space(
+        fit_features,
+        algorithm=algorithm,
+        hdbscan_min_cluster_size=hdbscan_min_cluster_size,
+        hdbscan_min_samples=hdbscan_min_samples,
+        dbscan_eps=dbscan_eps,
+        dbscan_min_samples=dbscan_min_samples,
+    )
+    raw_labels[fit_idx] = raw_fit
+
+    # Accept clusters whose *estimated full-foreground* size clears the filter.
+    scale = fg_idx.size / max(fit_idx.size, 1)
+    accepted: list[int] = []
+    centroids: list[np.ndarray] = []
+    for raw_id in sorted(int(v) for v in np.unique(raw_fit) if int(v) >= 0):
+        member_mask = raw_fit == raw_id
+        if int(member_mask.sum()) * scale < min_cluster_points:
+            continue
+        accepted.append(raw_id)
+        centroids.append(fit_features[member_mask].mean(axis=0))
+    if not accepted:
+        return {"instance_labels": point_labels, "raw_cluster_labels": raw_labels,
+                "cluster_count": 0, "algorithm_effective": algorithm_effective,
+                "fit_point_count": int(fit_idx.size)}
+
+    centroid_matrix = np.stack(centroids, axis=0)
+    # Fit points in accepted clusters keep their density-based membership.
+    raw_to_compact = {raw_id: pos for pos, raw_id in enumerate(accepted)}
+    fit_assignment = np.full(fit_idx.size, -1, dtype=np.int64)
+    for raw_id, pos in raw_to_compact.items():
+        fit_assignment[raw_fit == raw_id] = pos
+
+    # Everyone else in the foreground: nearest accepted centroid (capped).
+    unassigned_local = np.setdiff1d(np.arange(fg_idx.size), fit_local[fit_assignment >= 0], assume_unique=False)
+    assignment = np.full(fg_idx.size, -1, dtype=np.int64)
+    assignment[fit_local] = fit_assignment
+    if unassigned_local.size:
+        candidate_features = features[fg_idx[unassigned_local]]
+        distances = np.linalg.norm(
+            candidate_features[:, None, :] - centroid_matrix[None, :, :], axis=2
+        )
+        nearest = distances.argmin(axis=1)
+        nearest_distance = distances[np.arange(distances.shape[0]), nearest]
+        take = np.ones(unassigned_local.size, dtype=np.bool_)
+        if noise_assign_max_distance > 0:
+            take = nearest_distance <= noise_assign_max_distance
+        assignment[unassigned_local[take]] = nearest[take]
+
+    # Compact ids ordered by final size (1 = largest).
+    sizes = [(int(np.count_nonzero(assignment == pos)), pos) for pos in range(len(accepted))]
+    order = [pos for _size, pos in sorted(sizes, reverse=True)]
+    for compact_id, pos in enumerate(order, start=1):
+        point_labels[fg_idx[assignment == pos]] = compact_id
+
+    return {
+        "instance_labels": point_labels,
+        "raw_cluster_labels": raw_labels,
+        "cluster_count": len(accepted),
+        "algorithm_effective": algorithm_effective,
+        "fit_point_count": int(fit_idx.size),
+    }
+
+
+def cluster_embeddings(
+    points_camera: np.ndarray,
+    object_probabilities: np.ndarray,
+    embeddings: np.ndarray,
+    config: EmbeddingClusteringConfig | dict[str, Any] | None = None,
+) -> dict[str, np.ndarray | int | float | str]:
+    """Cluster foreground points in `[embedding, xyz * w_xyz]` space (Task 1.2).
+
+    Same output contract as `cluster_voted_centers`: per-point `instance_labels`
+    with `0` for background/noise and compact positive ids for accepted clusters.
+    """
+
+    cfg = config if isinstance(config, EmbeddingClusteringConfig) else EmbeddingClusteringConfig.from_mapping(config)
+    points = np.asarray(points_camera, dtype=np.float32)
+    probabilities = np.asarray(object_probabilities, dtype=np.float32)
+    emb = np.asarray(embeddings, dtype=np.float32)
+    if emb.shape[0] != points.shape[0]:
+        raise ValueError(f"embeddings and points length mismatch: {emb.shape[0]} vs {points.shape[0]}")
+    if probabilities.shape[0] != points.shape[0]:
+        raise ValueError("object_probabilities length must match points")
+
+    object_mask = probabilities >= cfg.object_probability_threshold
+    features = emb if cfg.w_xyz == 0 else np.concatenate([emb, points * cfg.w_xyz], axis=1)
+    result = _cluster_foreground_features(
+        features,
+        object_mask,
+        algorithm=cfg.algorithm,
+        hdbscan_min_cluster_size=cfg.hdbscan_min_cluster_size,
+        hdbscan_min_samples=cfg.hdbscan_min_samples,
+        dbscan_eps=cfg.dbscan_eps_e,
+        dbscan_min_samples=cfg.dbscan_min_samples,
+        min_cluster_points=cfg.min_cluster_points,
+        noise_assign_max_distance=cfg.noise_assign_max_distance,
+        max_fit_points=cfg.max_fit_points,
+        seed=cfg.seed,
+    )
+    result["object_mask"] = object_mask
+    result["w_xyz"] = cfg.w_xyz
+    return result
+
+
+def cluster_fused(
+    points_camera: np.ndarray,
+    object_probabilities: np.ndarray,
+    offsets: np.ndarray,
+    embeddings: np.ndarray,
+    config: FusionClusteringConfig | dict[str, Any] | None = None,
+) -> dict[str, np.ndarray | int | float | str]:
+    """Cluster in joint `[voted_center / s_c, embedding / s_e]` space (Task 2.1).
+
+    Optionally applies the two-stage merge/split refiner
+    (`refine_instance_labels_two_stage`) when `two_stage.enabled` is set and
+    `object_diameter_m` > 0. Output contract matches `cluster_voted_centers`.
+    """
+
+    cfg = config if isinstance(config, FusionClusteringConfig) else FusionClusteringConfig.from_mapping(config)
+    points = np.asarray(points_camera, dtype=np.float32)
+    probabilities = np.asarray(object_probabilities, dtype=np.float32)
+    pred_offsets = np.asarray(offsets, dtype=np.float32)
+    emb = np.asarray(embeddings, dtype=np.float32)
+    if points.shape != pred_offsets.shape:
+        raise ValueError(f"points and offsets shape mismatch: {points.shape} vs {pred_offsets.shape}")
+    if emb.shape[0] != points.shape[0] or probabilities.shape[0] != points.shape[0]:
+        raise ValueError("per-point arrays must share length")
+
+    voted_centers = points + pred_offsets
+    object_mask = probabilities >= cfg.object_probability_threshold
+    center_scale = max(cfg.center_scale_m, 1e-8)
+    features = np.concatenate([voted_centers / center_scale, emb / max(cfg.embedding_scale, 1e-8)], axis=1)
+    result = _cluster_foreground_features(
+        features,
+        object_mask,
+        algorithm=cfg.algorithm,
+        hdbscan_min_cluster_size=cfg.hdbscan_min_cluster_size,
+        hdbscan_min_samples=cfg.hdbscan_min_samples,
+        dbscan_eps=cfg.dbscan_eps_e,
+        dbscan_min_samples=cfg.dbscan_min_samples,
+        min_cluster_points=cfg.min_cluster_points,
+        noise_assign_max_distance=cfg.noise_assign_max_distance,
+        max_fit_points=cfg.max_fit_points,
+        seed=cfg.seed,
+    )
+    labels = np.asarray(result["instance_labels"], dtype=np.int64)
+    two_stage_cfg = TwoStageClusteringConfig.from_mapping(cfg.two_stage) if cfg.two_stage else None
+    if two_stage_cfg is not None and two_stage_cfg.enabled and cfg.object_diameter_m > 0:
+        labels = refine_instance_labels_two_stage(
+            points, voted_centers, labels, cfg.object_diameter_m, two_stage_cfg
+        )
+        result["instance_labels"] = labels
+        result["cluster_count"] = int(len([v for v in np.unique(labels) if v > 0]))
+    result["object_mask"] = object_mask
+    result["voted_centers"] = voted_centers
+    result["center_scale_m"] = cfg.center_scale_m
+    result["embedding_scale"] = cfg.embedding_scale
+    return result
+
+
+@dataclass(frozen=True)
 class InstanceMetricConfig:
     instance_iou_threshold: float = 0.5
     ignore_gt_instances_below_points: int = 32
