@@ -1,0 +1,302 @@
+{
+  "tag": "fusion_wave4test",
+  "timestamp": "2026-07-07T23:54:22",
+  "project_commit": "1ce9da8",
+  "config": {
+    "parent_repo": "D:\\Project\\6d-pose-estimation",
+    "method": "fusion",
+    "method_params": {
+      "center_scale_m": 0.02,
+      "embedding_scale": 1.0,
+      "algorithm": "dbscan"
+    }
+  },
+  "evaluated": {
+    "checkpoint": "experiments\\pointnet2_instance_bending_pipe_wave4_full_20260707_214636\\checkpoints\\last.pt",
+    "synthetic": {
+      "dataset_root": "D:\\Project\\6d-pose-estimation\\processed-data\\pointnet2_semseg_bending_pipe_wave4",
+      "split": "test",
+      "sample_count": 19,
+      "method": "fusion",
+      "clustering_params": {
+        "object_probability_threshold": 0.5,
+        "scene_subsample": "voxel",
+        "scene_voxel_size_m": 0.002,
+        "dbscan_eps_m": 0.006,
+        "dbscan_eps_sweep_m": [
+          0.004,
+          0.005,
+          0.006,
+          0.007,
+          0.008,
+          0.01,
+          0.012
+        ],
+        "dbscan_min_samples": 8,
+        "min_cluster_points": 32,
+        "center_scale_m": 0.02,
+        "embedding_scale": 1.0,
+        "algorithm": "dbscan"
+      },
+      "overall_semantic": {
+        "overall_accuracy": 0.20882696854440788,
+        "mean_class_accuracy": 0.5134593951279963,
+        "mean_iou": 0.10908441088830706,
+        "class_0_iou": 0.02732920235852596,
+        "class_0_precision": 0.9965437788018433,
+        "class_0_recall": 0.027331792957718665,
+        "class_1_iou": 0.19083961941808816,
+        "class_1_precision": 0.19085466827883504,
+        "class_1_recall": 0.9995869972982739,
+        "object_iou": 0.19083961941808816,
+        "object_precision": 0.19085466827883504,
+        "object_recall": 0.9995869972982739
+      },
+      "mean_instance_metrics": {
+        "instance_precision": 0.050597297773923335,
+        "instance_recall": 0.10956601709777754,
+        "instance_mean_iou": 0.39610448664550385,
+        "cluster_count_pred": 34.36842105263158,
+        "merge_count": 2.3157894736842106,
+        "split_count": 4.7894736842105265
+      },
+      "timings_ms": {
+        "forward_mean": 163.0631578947368,
+        "clustering_mean": 314.00526315789466,
+        "clustering_p95": 669.7799999999924
+      },
+      "samples": [
+        {
+          "raw_sample": "bending_pipe_stereo_dense30__sample_000011",
+          "instance_precision": 0.06896551724137931,
+          "instance_recall": 0.13333333333333333,
+          "instance_mean_iou": 0.6064501255750656,
+          "cluster_count_gt": 30,
+          "cluster_count_pred": 58,
+          "merge_count": 6,
+          "split_count": 12,
+          "forward_ms": 1352.0,
+          "clustering_ms": 3898.8
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_dense30__sample_000014",
+          "instance_precision": 0.19642857142857142,
+          "instance_recall": 0.4074074074074074,
+          "instance_mean_iou": 0.6008303327993914,
+          "cluster_count_gt": 27,
+          "cluster_count_pred": 56,
+          "merge_count": 4,
+          "split_count": 8,
+          "forward_ms": 65.3,
+          "clustering_ms": 103.0
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_dense30__sample_000017",
+          "instance_precision": 0.075,
+          "instance_recall": 0.10344827586206896,
+          "instance_mean_iou": 0.5330183307329813,
+          "cluster_count_gt": 29,
+          "cluster_count_pred": 40,
+          "merge_count": 6,
+          "split_count": 9,
+          "forward_ms": 75.1,
+          "clustering_ms": 94.6
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_dense30__sample_000039",
+          "instance_precision": 0.018518518518518517,
+          "instance_recall": 0.034482758620689655,
+          "instance_mean_iou": 0.6042780876159668,
+          "cluster_count_gt": 29,
+          "cluster_count_pred": 54,
+          "merge_count": 3,
+          "split_count": 8,
+          "forward_ms": 70.5,
+          "clustering_ms": 104.1
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_dense30__sample_000040",
+          "instance_precision": 0.11627906976744186,
+          "instance_recall": 0.17857142857142858,
+          "instance_mean_iou": 0.6242322564125061,
+          "cluster_count_gt": 28,
+          "cluster_count_pred": 43,
+          "merge_count": 6,
+          "split_count": 7,
+          "forward_ms": 96.4,
+          "clustering_ms": 103.5
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_dense30__sample_000043",
+          "instance_precision": 0.08,
+          "instance_recall": 0.13793103448275862,
+          "instance_mean_iou": 0.5771580040454865,
+          "cluster_count_gt": 29,
+          "cluster_count_pred": 50,
+          "merge_count": 4,
+          "split_count": 9,
+          "forward_ms": 68.3,
+          "clustering_ms": 108.6
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_dense30__sample_000057",
+          "instance_precision": 0.045454545454545456,
+          "instance_recall": 0.07142857142857142,
+          "instance_mean_iou": 0.5871688723564148,
+          "cluster_count_gt": 28,
+          "cluster_count_pred": 44,
+          "merge_count": 6,
+          "split_count": 9,
+          "forward_ms": 66.5,
+          "clustering_ms": 85.2
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_medium12__sample_000007",
+          "instance_precision": 0.0,
+          "instance_recall": 0.0,
+          "instance_mean_iou": 0.0,
+          "cluster_count_gt": 12,
+          "cluster_count_pred": 28,
+          "merge_count": 0,
+          "split_count": 2,
+          "forward_ms": 82.9,
+          "clustering_ms": 87.2
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_medium12__sample_000018",
+          "instance_precision": 0.06666666666666667,
+          "instance_recall": 0.18181818181818182,
+          "instance_mean_iou": 0.6030864119529724,
+          "cluster_count_gt": 11,
+          "cluster_count_pred": 30,
+          "merge_count": 2,
+          "split_count": 4,
+          "forward_ms": 87.0,
+          "clustering_ms": 112.0
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_medium12__sample_000024",
+          "instance_precision": 0.07142857142857142,
+          "instance_recall": 0.2,
+          "instance_mean_iou": 0.515235960483551,
+          "cluster_count_gt": 10,
+          "cluster_count_pred": 28,
+          "merge_count": 0,
+          "split_count": 4,
+          "forward_ms": 83.9,
+          "clustering_ms": 223.9
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_medium12__sample_000028",
+          "instance_precision": 0.06896551724137931,
+          "instance_recall": 0.2,
+          "instance_mean_iou": 0.6400568187236786,
+          "cluster_count_gt": 10,
+          "cluster_count_pred": 29,
+          "merge_count": 2,
+          "split_count": 2,
+          "forward_ms": 80.8,
+          "clustering_ms": 86.9
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_medium12__sample_000034",
+          "instance_precision": 0.05263157894736842,
+          "instance_recall": 0.1,
+          "instance_mean_iou": 0.5199999809265137,
+          "cluster_count_gt": 10,
+          "cluster_count_pred": 19,
+          "merge_count": 1,
+          "split_count": 1,
+          "forward_ms": 73.7,
+          "clustering_ms": 71.9
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_medium12__sample_000038",
+          "instance_precision": 0.05555555555555555,
+          "instance_recall": 0.16666666666666666,
+          "instance_mean_iou": 0.6115965247154236,
+          "cluster_count_gt": 12,
+          "cluster_count_pred": 36,
+          "merge_count": 1,
+          "split_count": 4,
+          "forward_ms": 83.5,
+          "clustering_ms": 84.3
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_medium12__sample_000054",
+          "instance_precision": 0.0,
+          "instance_recall": 0.0,
+          "instance_mean_iou": 0.0,
+          "cluster_count_gt": 12,
+          "cluster_count_pred": 35,
+          "merge_count": 1,
+          "split_count": 7,
+          "forward_ms": 60.4,
+          "clustering_ms": 94.8
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_medium12__sample_000056",
+          "instance_precision": 0.0,
+          "instance_recall": 0.0,
+          "instance_mean_iou": 0.0,
+          "cluster_count_gt": 8,
+          "cluster_count_pred": 21,
+          "merge_count": 1,
+          "split_count": 1,
+          "forward_ms": 76.4,
+          "clustering_ms": 67.0
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_sparse__sample_000003",
+          "instance_precision": 0.0,
+          "instance_recall": 0.0,
+          "instance_mean_iou": 0.0,
+          "cluster_count_gt": 5,
+          "cluster_count_pred": 13,
+          "merge_count": 0,
+          "split_count": 0,
+          "forward_ms": 88.0,
+          "clustering_ms": 68.5
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_sparse__sample_000008",
+          "instance_precision": 0.0,
+          "instance_recall": 0.0,
+          "instance_mean_iou": 0.0,
+          "cluster_count_gt": 6,
+          "cluster_count_pred": 13,
+          "merge_count": 0,
+          "split_count": 0,
+          "forward_ms": 78.7,
+          "clustering_ms": 70.4
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_sparse__sample_000022",
+          "instance_precision": 0.045454545454545456,
+          "instance_recall": 0.16666666666666666,
+          "instance_mean_iou": 0.5028735399246216,
+          "cluster_count_gt": 6,
+          "cluster_count_pred": 22,
+          "merge_count": 0,
+          "split_count": 2,
+          "forward_ms": 319.6,
+          "clustering_ms": 190.4
+        },
+        {
+          "raw_sample": "bending_pipe_stereo_sparse_flat__sample_000013",
+          "instance_precision": 0.0,
+          "instance_recall": 0.0,
+          "instance_mean_iou": 0.0,
+          "cluster_count_gt": 5,
+          "cluster_count_pred": 34,
+          "merge_count": 1,
+          "split_count": 2,
+          "forward_ms": 189.2,
+          "clustering_ms": 311.0
+        }
+      ]
+    }
+  },
+  "checks": [],
+  "checks_passed": "0/0"
+}

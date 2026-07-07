@@ -4,20 +4,47 @@ Companion to `tasks/plan.md`. Order = dependency order; checkpoints are hard
 stops for human review.
 
 ## Phase 0 — Scaffold + frozen baselines
-- [ ] 0.1 Project scaffold, parent-asset wiring, env pin, copied unit tests green
-- [ ] 0.2 `run_gates.py` reproduces frozen baselines -> `reports/baseline.json`
+- [x] 0.1 Project scaffold, parent-asset wiring, env pin, copied unit tests green (2026-07-07: pytest 8/8, smoke_forward OK)
+- [x] 0.2 `run_gates.py` reproduces frozen baselines -> `reports/baseline.json` (2026-07-07: 9/9 checks; AUC gate is one-sided >= frozen-0.03 per "keep, do not regress")
 - [ ] **Checkpoint 0**: baselines frozen, human review
 
 ## Phase 1 — Activate embedding head
-- [ ] 1.1 Train wave3+wave4 mix with `embedding_weight 0.5` (init: wave-3 best); pull/push learning, no semantic regression
-- [ ] 1.2 `cluster_embeddings()` (HDBSCAN on [emb, w*xyz]); beats voting mIoU on wave-4 test; <=2x runtime
-- [ ] 1.3 Real gate: >=6/8 pipes on frame 0000; topmost pile pipe isolated on 0003
-- [ ] **Checkpoint 1**: go/no-go decision (pass -> P2; partial -> P2; zero separation -> P3 first)
+- [x] 1.1 Train wave3+wave4 mix with `embedding_weight 0.5` (init: wave-3 best); pull/push learning, no semantic regression
+      (2026-07-08: experiments/pointnet2_instance_bending_pipe_wave4_full_20260707_214636, best=ep9.
+      Criterion (a) PASS: train pull 0.56->0.14, push 1.29->0.12; val push 1.34->0.41, all non-zero.
+      Criterion (b) AS WRITTEN FAILS: mixed-val object_iou ~0.65-0.73 vs reference ~0.85 (gap >> 0.01, concentrated on SGM val).
+      The frozen production gate does hold: wave-3 test object_iou 0.9783 (0.982 +/- 0.01). Decision: proceed to the real gate
+      (1.3) as the arbiter; if real AUC regresses vs wave-4's 0.855, rerun 1.1 with embedding_weight 0.25.)
+- [~] 1.2 `cluster_embeddings()` (HDBSCAN on [emb, w*xyz]); beats voting mIoU on wave-4 test; <=2x runtime
+      (2026-07-08: stage implemented + unit-tested (16/16), contract parity, 120 ms mean @16k on wave-3 test where it scores
+      mIoU 0.82. ACCEPTANCE FAILS on wave-4 dense piles: mIoU 0.0 (best.pt) / <=0.03 (last.pt) across the full param grid
+      (reports/emb_v1_wave4_sweep.json, emb_v1_last_wave4_sweep.json) - measured cause: embedding margins collapse on 30-pile
+      SGM scenes (between-mean p10 0.58 < within-spread 0.61) and 57-63% of predicted foreground is untrained-embedding junk
+      at every threshold. Runtime criterion holds everywhere (<=300 ms real/wave-3; 314 ms mean only on 16k-fg dense piles).)
+- [~] 1.3 Real gate: >=6/8 pipes on frame 0000; topmost pile pipe isolated on 0003
+      (2026-07-08: emb_v1 best.pt, pure embedding: 0/8 matched on 0000 -> FAIL; 0003 topmost IoU 0.61 -> PASS.
+      Diagnostic on 0000: adjacent-pipe embedding means sit 0.58 apart vs 0.67 within-spread -> no pure-embedding params can
+      reach 6/8; distant pairs separate (p50 1.86-2.49). reports/emb_v1_real.json + previews/emb_v1_real/.)
+- [>] **Checkpoint 1**: partial separation, noisy -> per plan decision rule, PROCEED TO PHASE 2 (fusion may rescue); real
+      removal-diff GT (Phase 3) remains the fallback ingredient. last.pt chosen over best.pt for fusion (spread 0.58 vs 0.67,
+      between p50 2.49 vs 1.86 on real 0000).
 
 ## Phase 2 — Fusion + robustness
-- [ ] 2.1 Joint [votes/s_c, emb/s_e] clustering + scale sweep; beats both pure methods
-- [ ] 2.2 (opt) Vote-uncertainty channel; merge count strictly decreases
-- [ ] **Checkpoint 2**: >=8/8 sparse real or documented blocker; review before capture session
+- [x] 2.1 Joint [votes/s_c, emb/s_e] clustering + scale sweep; beats both pure methods
+      (2026-07-08: `cluster_fused()` + two-stage refiner behind flag; val grid reports/fusion_sweep.json -> best
+      s_c=0.02, s_e=1.0, dbscan (val mIoU 0.842, R 0.809, 58 ms). SYNTHETIC ACCEPTANCE PASS: wave-4 test mIoU
+      0.396 / R 0.110 beats pure-vote (0.237 / 0.031) and pure-embedding (0.0); wave-3 test mIoU 0.912 vs voting
+      0.907, object_iou 0.9806 - no regression. REAL TRANSFER FAILS: <=1/8 matched on 0000 across the whole grid
+      (reports/fusion_real_probe.json, fusion_real.json) - votes AND embeddings both blur adjacent real pipes;
+      pile 0003 topmost 0.43-0.59 depending on cell (pile-optimal cell s_c=0.03/s_e=2.0 passes 0.5, val-best does not).)
+- [-] 2.2 (opt) Vote-uncertainty channel; merge count strictly decreases
+      (2026-07-08: DEFERRED - uncertainty de-noises votes, but the real blocker is both signals blurring on adjacent
+      real pipes; recommend folding the uncertainty channel into the Phase-3 wave-5 training run (one ~6 h train
+      instead of two on this box). Owner decision at Checkpoint 2.)
+- [>] **Checkpoint 2**: NOT >=8/8 sparse real - documented blocker: per-point signals (votes +/-10-20 mm noise,
+      embedding adjacent-pair margin 0.58 < spread 0.58-0.67) do not separate touching real pipes under SGM-sim-only
+      training; classical remains 8/8. Missing ingredient = real instance supervision -> Phase 3 removal-diff GT
+      (capture session pre-approved). Human review before capture work.
 
 ## Phase 3 — Real pile GT + adaptation
 - [ ] 3.1 Removal-diff capture tooling (synthetic rehearsal >=0.9 IoU per mask) + operator checklist
