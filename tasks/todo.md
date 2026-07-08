@@ -55,8 +55,17 @@ stops for human review.
       pixel-traced to the single-layer-render limit (floor-fill cannot represent part continuity under already-removed
       occluders - at the real cell those masks unify; occluder case unit-tested exactly). import-pcd layout round-trip +
       export loads in the parent dataset class. CAPTURE SESSION CAN BE SCHEDULED.)
-- [ ] 3.2 Wave-5 train: wave3 + wave4 + real sparse labels + real pile GT, embeddings on
+- [~] 3.2 Wave-5 train: wave3 + wave4 + real sparse labels + real pile GT, embeddings on
       - floor p50 <=0.01, AUC >=0.85, pile top-3 instances >=0.5 IoU, wave-3 test IoU >=0.97
+      (2026-07-09 PARTIAL - pile GT pending capture session. wave4b_emb = wave3+SGM+200 real pseudo-labels,
+      embedding 0.5, root processed-data/.../wave4b (76.5% wave-3 anchor), run ..._wave4b_20260708_233924.
+      Measured: wave-3 IoU 0.9782 PASS; real AUC 0.97-0.99 on frames 0000-0003 (up from 0.86-0.94), 0.81-0.84 on
+      0004/0005; floor_p50 FAIL (0.06-0.99 vs <=0.01). Real supervision moved embedding margins the right way
+      (0000 adjacent-pair p10 0.598 -> 0.884, ratio/spread 1.04 -> 1.19) and pile topmost 0.61 -> 0.66, but
+      separation still 0/8 vs classical - dose-response supports pile GT as the missing volume. Cross-model
+      comparison shows the only floor-calibrated checkpoint ever is wave-3b (P8 noise ON): wave4b_emb_p8 launched
+      (single change: P8 on) to isolate the floor lever before the wave-5 run; if floor stays hot, next suspect is
+      embedding interference (weight 0.25).)
 - [ ] **Checkpoint 3 — PROJECT SUCCESS GATE**: real pile picking end-to-end + demo renders
 
 ## Phase 4 — (conditional) multi-anchor voting

@@ -12,6 +12,7 @@ datasets:
   wave4_sgm: processed-data/pointnet2_semseg_bending_pipe_wave4            # 197 samples, SGM stereo-sim depth
   wave34_mixed: processed-data/pointnet2_semseg_bending_pipe_wave4_full    # hardlinked mix used by wave-4 training
   real_pseudolabel: processed-data/real_bending_pseudolabel                # 220 classical-labeled real samples
+  wave4b: processed-data/pointnet2_semseg_bending_pipe_wave4b              # wave4_full + real pseudo-labels (built 2026-07-08, Task 3.2 partial)
 
 real_eval:
   bending: real-data/bending_real          # 6 frames; 0003/0004 = held-out piles

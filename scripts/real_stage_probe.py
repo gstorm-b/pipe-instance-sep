@@ -45,6 +45,40 @@ EMBEDDING_GRID: dict[str, list[Any]] = {
 }
 
 
+def embedding_margins(
+    embeddings: np.ndarray,
+    probabilities: np.ndarray,
+    instance_labels: np.ndarray,
+    threshold: float = 0.5,
+    min_points: int = 32,
+) -> dict[str, float | int] | None:
+    """Embedding-space health vs pseudo-GT: pull target is spread <= delta_var
+    (0.5), push target is between-mean distance >= 2*delta_dist (3.0). The
+    Phase-1 failure signature was between_p10 < within_spread."""
+
+    from scipy.spatial.distance import pdist
+
+    fg = probabilities >= threshold
+    means, spreads = [], []
+    for iid in np.unique(instance_labels[instance_labels > 0]):
+        mask = (instance_labels == iid) & fg
+        if int(mask.sum()) < min_points:
+            continue
+        emb = embeddings[mask]
+        mean = emb.mean(axis=0)
+        means.append(mean)
+        spreads.append(float(np.linalg.norm(emb - mean, axis=1).mean()))
+    if len(means) < 2:
+        return None
+    between = pdist(np.stack(means))
+    return {
+        "instances": len(means),
+        "within_spread_mean": round(float(np.mean(spreads)), 3),
+        "between_p10": round(float(np.percentile(between, 10)), 3),
+        "between_p50": round(float(np.percentile(between, 50)), 3),
+    }
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--checkpoint", required=True)
@@ -89,16 +123,21 @@ def main() -> int:
         points_normalized = (points - center).astype(np.float32)
         model_input = points_normalized if normals is None else np.concatenate([points_normalized, normals], axis=1)
         forward = runner.forward(model_input)
+        classical_labels = classical.instance_labels[idx]
         cached.append(
             {
                 "suffix": suffix,
                 "points": points_normalized,
-                "classical_labels": classical.instance_labels[idx],
+                "classical_labels": classical_labels,
                 "forward": forward,
+                "embedding_margins": embedding_margins(
+                    forward["embeddings"], forward["object_probabilities"], classical_labels
+                ),
             }
         )
         print(f"[probe] cached frame {suffix}: classical={classical.instance_count} fg16k="
-              f"{int((forward['object_probabilities'] >= 0.5).sum())}")
+              f"{int((forward['object_probabilities'] >= 0.5).sum())} "
+              f"margins={cached[-1]['embedding_margins']}")
 
     grid = dict(FUSION_GRID if args.stage == "fusion" else EMBEDDING_GRID)
     if args.grid:
@@ -150,6 +189,7 @@ def main() -> int:
         "stage": args.stage,
         "checkpoint": str(args.checkpoint),
         "frames": args.frames,
+        "frame_embedding_margins": {s["suffix"]: s["embedding_margins"] for s in cached},
         "grid": json_ready(grid),
         "results": json_ready(rows),
         "best": json_ready(rows[0]) if rows else None,

@@ -1,0 +1,59 @@
+{
+  "tag": "wave4b_margins_last",
+  "timestamp": "2026-07-09T02:19:34",
+  "stage": "embedding",
+  "checkpoint": "experiments/pointnet2_instance_bending_pipe_wave4b_20260708_233924/checkpoints/last.pt",
+  "frames": "0000,0003",
+  "frame_embedding_margins": {
+    "0000": {
+      "instances": 8,
+      "within_spread_mean": 0.745,
+      "between_p10": 0.884,
+      "between_p50": 2.51
+    },
+    "0003": {
+      "instances": 3,
+      "within_spread_mean": 0.945,
+      "between_p10": 0.857,
+      "between_p50": 1.172
+    }
+  },
+  "grid": {
+    "w_xyz": [
+      0.0
+    ],
+    "algorithm": [
+      "hdbscan"
+    ]
+  },
+  "results": [
+    {
+      "algorithm": "hdbscan",
+      "w_xyz": 0.0,
+      "f0000_matched": 0,
+      "f0000_gt": 8,
+      "f0000_topmost_iou": 0.225,
+      "f0000_pred": 5,
+      "f0000_ms": 134.5,
+      "f0003_matched": 1,
+      "f0003_gt": 3,
+      "f0003_topmost_iou": 0.569,
+      "f0003_pred": 3,
+      "f0003_ms": 126.9
+    }
+  ],
+  "best": {
+    "algorithm": "hdbscan",
+    "w_xyz": 0.0,
+    "f0000_matched": 0,
+    "f0000_gt": 8,
+    "f0000_topmost_iou": 0.225,
+    "f0000_pred": 5,
+    "f0000_ms": 134.5,
+    "f0003_matched": 1,
+    "f0003_gt": 3,
+    "f0003_topmost_iou": 0.569,
+    "f0003_pred": 3,
+    "f0003_ms": 126.9
+  }
+}
