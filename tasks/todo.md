@@ -65,7 +65,12 @@ stops for human review.
       separation still 0/8 vs classical - dose-response supports pile GT as the missing volume. Cross-model
       comparison shows the only floor-calibrated checkpoint ever is wave-3b (P8 noise ON): wave4b_emb_p8 launched
       (single change: P8 on) to isolate the floor lever before the wave-5 run; if floor stays hot, next suspect is
-      embedding interference (weight 0.25).)
+      embedding interference (weight 0.25).
+      2026-07-09 UPDATE - P8 lever ELIMINATED: wave4b_emb_p8 (run ..._wave4b_20260709_022454) leaves the floor hot
+      (p50 0.16-0.9998) and REGRESSES margins (0000 p10 0.884 -> 0.58) and pile topmost (0.66 -> 0.45); wave-3 IoU
+      holds 0.9788. Remaining suspect by elimination = embedding-loss interference (wave-3b is the only checkpoint
+      with no embedding AND a calibrated floor). wave4b_emb25 launched (single change: embedding_weight 0.25) -
+      decides the wave-5 recipe weight before the capture session.)
 - [ ] **Checkpoint 3 — PROJECT SUCCESS GATE**: real pile picking end-to-end + demo renders
 
 ## Phase 4 — (conditional) multi-anchor voting
