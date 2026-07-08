@@ -70,7 +70,13 @@ stops for human review.
       (p50 0.16-0.9998) and REGRESSES margins (0000 p10 0.884 -> 0.58) and pile topmost (0.66 -> 0.45); wave-3 IoU
       holds 0.9788. Remaining suspect by elimination = embedding-loss interference (wave-3b is the only checkpoint
       with no embedding AND a calibrated floor). wave4b_emb25 launched (single change: embedding_weight 0.25) -
-      decides the wave-5 recipe weight before the capture session.)
+      decides the wave-5 recipe weight before the capture session.
+      2026-07-09 UPDATE 2 - weight lever ALSO eliminated: wave4b_emb25 leaves the floor hot (p50 0.13-0.9999) with
+      weaker margins (0000 p10 0.608 vs 0.884 at weight 0.5); wave-3 IoU 0.9782, pile topmost 0.64. Re-reading the
+      parent doc surfaced the missed variable: wave-3b's floor-calibrated checkpoint was EARLY-STOPPED (best at
+      epoch 3/12, "later epochs overfit") - floor calibration may peak early and wash out in ALL recipes, and our
+      runs only ever evaluated late checkpoints (best-by-val_total is dominated by the embedding term). 4-epoch
+      probe run launched to test the training-schedule hypothesis (cheapest experiment: ~1.3 h).)
 - [ ] **Checkpoint 3 — PROJECT SUCCESS GATE**: real pile picking end-to-end + demo renders
 
 ## Phase 4 — (conditional) multi-anchor voting
