@@ -76,7 +76,19 @@ stops for human review.
       parent doc surfaced the missed variable: wave-3b's floor-calibrated checkpoint was EARLY-STOPPED (best at
       epoch 3/12, "later epochs overfit") - floor calibration may peak early and wash out in ALL recipes, and our
       runs only ever evaluated late checkpoints (best-by-val_total is dominated by the embedding term). 4-epoch
-      probe run launched to test the training-schedule hypothesis (cheapest experiment: ~1.3 h).)
+      probe run launched to test the training-schedule hypothesis (cheapest experiment: ~1.3 h).
+      2026-07-09 UPDATE 3 - SCHEDULE HYPOTHESIS CONFIRMED (run ..._wave4b_20260709_075004, ep4 checkpoint):
+      floor p50 drops to 0.25-0.56 on sparse frames / 0.0009 on 0003 (20-ep runs: 0.68-1.0), AUC >= 0.87 on ALL
+      six frames, topmost 0.52-0.68, scattered 1/N matches - floor calibration DECAYS with epochs while embedding
+      margins GROW with epochs. Structural tension; recipe iteration stopped here pending pile GT (which changes
+      the real fg/bg balance and may shift the tradeoff).
+      WAVE-5 RECIPE RECOMMENDATION (for the run after the capture session): wave4b root + removal-diff pile
+      samples, embedding_weight 0.5, P8 off, 20 epochs, SAVE PER-EPOCH CHECKPOINTS and select by a composite
+      (real floor p50 <= 0.01 AND max adjacent-pair margin) instead of min val_total; fall-back = two-phase
+      schedule (semantic-first early stop, then embedding-only). OWNER DECISIONS at review: (a) schedule the
+      capture session (tooling ready, pre-approved); (b) accept floor-aware checkpoint selection vs two-phase
+      training; (c) whether the production floor gate may instead rely on the geometric crop (parent's standing
+      pipeline) if (b) underdelivers.)
 - [ ] **Checkpoint 3 — PROJECT SUCCESS GATE**: real pile picking end-to-end + demo renders
 
 ## Phase 4 — (conditional) multi-anchor voting

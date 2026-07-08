@@ -1,0 +1,411 @@
+{
+  "tag": "wave4b_ep4_real",
+  "timestamp": "2026-07-09T08:22:16",
+  "project_commit": "03f02ad",
+  "config": {
+    "parent_repo": "D:\\Project\\6d-pose-estimation",
+    "method": "voting",
+    "method_params": {}
+  },
+  "evaluated": {
+    "checkpoint": "experiments\\pointnet2_instance_bending_pipe_wave4b_20260709_075004\\checkpoints\\last.pt",
+    "real": {
+      "set": "D:\\Project\\6d-pose-estimation\\real-data\\bending_real",
+      "method": "voting",
+      "frames": [
+        {
+          "frame": "STA-100-547M-082609-W-40645229-0000-points_intensity",
+          "points_full": 523622,
+          "points_model": 16384,
+          "classical": {
+            "instance_count": 8,
+            "instance_sizes_full_res": [
+              17732,
+              17433,
+              16541,
+              16059,
+              15511,
+              15360,
+              14941,
+              1552
+            ],
+            "instances_on_model_points": 8,
+            "classical_ms": 2385.8
+          },
+          "model": {
+            "method": "voting",
+            "significant_clusters": 2,
+            "min_significant_points": 300,
+            "cluster_sizes": [
+              6893,
+              4252,
+              60,
+              52,
+              50,
+              45,
+              39
+            ],
+            "matched_vs_classical": {
+              "matched": 0,
+              "classical_instances": 8,
+              "mean_iou": 0.0,
+              "merge_count": 2
+            },
+            "topmost_instance_iou": 0.1848,
+            "foreground_fraction": 0.7113,
+            "timings_ms": {
+              "forward": 102.4,
+              "clustering": 189.4,
+              "stage_total": 291.9
+            },
+            "significant_clusters_by_eps": {
+              "0.004": 2,
+              "0.005": 2,
+              "0.006": 2,
+              "0.007": 2,
+              "0.008": 1,
+              "0.010": 1,
+              "0.012": 1
+            }
+          },
+          "transfer": {
+            "auc_pipe_vs_rest": 0.963,
+            "auc_pipe_vs_floor": 0.9856,
+            "pipe_p50": 0.9947,
+            "floor_p50": 0.3101
+          }
+        },
+        {
+          "frame": "STA-100-547M-082609-W-40645229-0001-points_intensity",
+          "points_full": 766148,
+          "points_model": 16384,
+          "classical": {
+            "instance_count": 9,
+            "instance_sizes_full_res": [
+              21525,
+              16415,
+              12347,
+              10959,
+              10646,
+              7002,
+              6654,
+              6348,
+              3406
+            ],
+            "instances_on_model_points": 9,
+            "classical_ms": 1800.1
+          },
+          "model": {
+            "method": "voting",
+            "significant_clusters": 2,
+            "min_significant_points": 300,
+            "cluster_sizes": [
+              5425,
+              3893,
+              140,
+              92,
+              42
+            ],
+            "matched_vs_classical": {
+              "matched": 1,
+              "classical_instances": 9,
+              "mean_iou": 0.5207763314247131,
+              "merge_count": 2
+            },
+            "topmost_instance_iou": 0.5208,
+            "foreground_fraction": 0.5909,
+            "timings_ms": {
+              "forward": 65.2,
+              "clustering": 150.4,
+              "stage_total": 215.6
+            },
+            "significant_clusters_by_eps": {
+              "0.004": 2,
+              "0.005": 2,
+              "0.006": 2,
+              "0.007": 1,
+              "0.008": 1,
+              "0.010": 1,
+              "0.012": 1
+            }
+          },
+          "transfer": {
+            "auc_pipe_vs_rest": 0.972,
+            "auc_pipe_vs_floor": 0.9904,
+            "pipe_p50": 0.9991,
+            "floor_p50": 0.5567
+          }
+        },
+        {
+          "frame": "STA-100-547M-082609-W-40645229-0002-points_intensity",
+          "points_full": 499356,
+          "points_model": 16384,
+          "classical": {
+            "instance_count": 9,
+            "instance_sizes_full_res": [
+              20863,
+              16389,
+              13060,
+              12898,
+              10709,
+              9014,
+              8623,
+              6375,
+              5059
+            ],
+            "instances_on_model_points": 9,
+            "classical_ms": 1797.1
+          },
+          "model": {
+            "method": "voting",
+            "significant_clusters": 1,
+            "min_significant_points": 300,
+            "cluster_sizes": [
+              9463,
+              119,
+              60,
+              48,
+              38
+            ],
+            "matched_vs_classical": {
+              "matched": 0,
+              "classical_instances": 9,
+              "mean_iou": 0.0,
+              "merge_count": 1
+            },
+            "topmost_instance_iou": 0.2191,
+            "foreground_fraction": 0.5992,
+            "timings_ms": {
+              "forward": 61.6,
+              "clustering": 163.1,
+              "stage_total": 224.7
+            },
+            "significant_clusters_by_eps": {
+              "0.004": 2,
+              "0.005": 2,
+              "0.006": 1,
+              "0.007": 1,
+              "0.008": 1,
+              "0.010": 1,
+              "0.012": 1
+            }
+          },
+          "transfer": {
+            "auc_pipe_vs_rest": 0.9867,
+            "auc_pipe_vs_floor": 0.987,
+            "pipe_p50": 0.9985,
+            "floor_p50": 0.2505
+          }
+        },
+        {
+          "frame": "STA-100-547M-082609-W-40645229-0003-points_intensity",
+          "points_full": 518212,
+          "points_model": 16384,
+          "classical": {
+            "instance_count": 3,
+            "instance_sizes_full_res": [
+              47660,
+              8141,
+              2772
+            ],
+            "instances_on_model_points": 3,
+            "classical_ms": 1738.4
+          },
+          "model": {
+            "method": "voting",
+            "significant_clusters": 1,
+            "min_significant_points": 300,
+            "cluster_sizes": [
+              7415
+            ],
+            "matched_vs_classical": {
+              "matched": 1,
+              "classical_instances": 3,
+              "mean_iou": 0.679141640663147,
+              "merge_count": 1
+            },
+            "topmost_instance_iou": 0.6791,
+            "foreground_fraction": 0.4573,
+            "timings_ms": {
+              "forward": 64.0,
+              "clustering": 113.0,
+              "stage_total": 177.0
+            },
+            "significant_clusters_by_eps": {
+              "0.004": 2,
+              "0.005": 1,
+              "0.006": 1,
+              "0.007": 1,
+              "0.008": 1,
+              "0.010": 1,
+              "0.012": 1
+            }
+          },
+          "transfer": {
+            "auc_pipe_vs_rest": 0.9555,
+            "auc_pipe_vs_floor": 0.9984,
+            "pipe_p50": 0.9974,
+            "floor_p50": 0.0009
+          }
+        },
+        {
+          "frame": "STA-100-547M-082609-W-40645229-0004-points_intensity",
+          "points_full": 470023,
+          "points_model": 16384,
+          "classical": {
+            "instance_count": 12,
+            "instance_sizes_full_res": [
+              43947,
+              30301,
+              17996,
+              15280,
+              13286,
+              7664,
+              1283,
+              807,
+              598,
+              527,
+              258,
+              177
+            ],
+            "instances_on_model_points": 12,
+            "classical_ms": 2143.4
+          },
+          "model": {
+            "method": "voting",
+            "significant_clusters": 2,
+            "min_significant_points": 300,
+            "cluster_sizes": [
+              9124,
+              1262,
+              229,
+              83,
+              77,
+              71,
+              52,
+              42
+            ],
+            "matched_vs_classical": {
+              "matched": 1,
+              "classical_instances": 10,
+              "mean_iou": 0.7171717286109924,
+              "merge_count": 1
+            },
+            "topmost_instance_iou": 0.0,
+            "foreground_fraction": 0.6741,
+            "timings_ms": {
+              "forward": 63.7,
+              "clustering": 174.6,
+              "stage_total": 238.2
+            },
+            "significant_clusters_by_eps": {
+              "0.004": 5,
+              "0.005": 3,
+              "0.006": 2,
+              "0.007": 1,
+              "0.008": 1,
+              "0.010": 1,
+              "0.012": 1
+            }
+          },
+          "transfer": {
+            "auc_pipe_vs_rest": 0.8715,
+            "auc_pipe_vs_floor": 0.9431,
+            "pipe_p50": 0.9986,
+            "floor_p50": 0.4449
+          }
+        },
+        {
+          "frame": "STA-100-547M-082609-W-40645229-0005-points_intensity",
+          "points_full": 457353,
+          "points_model": 16384,
+          "classical": {
+            "instance_count": 7,
+            "instance_sizes_full_res": [
+              11048,
+              9917,
+              5555,
+              3601,
+              3093,
+              2292,
+              1462
+            ],
+            "instances_on_model_points": 7,
+            "classical_ms": 1553.5
+          },
+          "model": {
+            "method": "voting",
+            "significant_clusters": 8,
+            "min_significant_points": 300,
+            "cluster_sizes": [
+              4698,
+              560,
+              483,
+              476,
+              410,
+              376,
+              369,
+              317,
+              239,
+              214,
+              207,
+              135
+            ],
+            "matched_vs_classical": {
+              "matched": 1,
+              "classical_instances": 7,
+              "mean_iou": 0.5187637805938721,
+              "merge_count": 1
+            },
+            "topmost_instance_iou": 0.4115,
+            "foreground_fraction": 0.5482,
+            "timings_ms": {
+              "forward": 62.0,
+              "clustering": 142.8,
+              "stage_total": 204.7
+            },
+            "significant_clusters_by_eps": {
+              "0.004": 8,
+              "0.005": 8,
+              "0.006": 8,
+              "0.007": 7,
+              "0.008": 5,
+              "0.010": 5,
+              "0.012": 5
+            }
+          },
+          "transfer": {
+            "auc_pipe_vs_rest": 0.9226,
+            "auc_pipe_vs_floor": 0.8547,
+            "pipe_p50": 0.9995,
+            "floor_p50": 0.9971
+          }
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "real_0000.matched_vs_classical >= 6/8 (Task 1.3 gate)",
+      "value": 0,
+      "reference": ">= 6",
+      "pass": false,
+      "note": ""
+    },
+    {
+      "name": "real_0003.topmost_instance_iou >= 0.5 (Task 1.3 gate)",
+      "value": 0.6791,
+      "reference": ">= 0.5",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "name": "real.clustering_ms <= devbox budget",
+      "value": 189.4,
+      "reference": "<= 300.0",
+      "pass": true,
+      "note": ""
+    }
+  ],
+  "checks_passed": "2/3"
+}
