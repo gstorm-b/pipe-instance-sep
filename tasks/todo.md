@@ -82,10 +82,19 @@ stops for human review.
       six frames, topmost 0.52-0.68, scattered 1/N matches - floor calibration DECAYS with epochs while embedding
       margins GROW with epochs. Structural tension; recipe iteration stopped here pending pile GT (which changes
       the real fg/bg balance and may shift the tradeoff).
+      2026-07-10 UPDATE 4 - CLASS-WEIGHT MECHANISM CONFIRMED (cwnone probe, run ..._wave4b_20260709_234145,
+      4 ep, single change class_weight_mode auto->none): the auto weights [bg 0.323, fg 1.677] bias the semantic
+      equilibrium toward inflated foreground probabilities. A/B at equal ep4: floor p50 2-3x cooler on 4/6 frames
+      (0000 0.31->0.11, 0002 0.25->0.16, 0004 0.44->0.13, 0001 0.56->0.35; 0003 stays gate-level 0.0025; 0005
+      stubborn ~1.0 = appearance gap needing real variety), AND no recall price - cwnone beats auto at ep4 on
+      synthetic too (obj_iou 0.9572 vs 0.9285, recall 0.972 vs 0.951). Also checked: the user-suspected fixed
+      bg:object sampling ratio was real in the LEGACY pipeline (65% balanced) but is gone since wave-3 voxel
+      sampling (measured fg fraction: synthetic 0.01-0.36 vs real 0.08-0.26, overlapping).
       WAVE-5 RECIPE RECOMMENDATION (for the run after the capture session): wave4b root + removal-diff pile
-      samples, embedding_weight 0.5, P8 off, 20 epochs, SAVE PER-EPOCH CHECKPOINTS and select by a composite
-      (real floor p50 <= 0.01 AND max adjacent-pair margin) instead of min val_total; fall-back = two-phase
-      schedule (semantic-first early stop, then embedding-only). OWNER DECISIONS at review: (a) schedule the
+      samples, embedding_weight 0.5, P8 off, class_weight_mode NONE (confirm at 20 ep within the wave-5 run
+      itself), 20 epochs, SAVE PER-EPOCH CHECKPOINTS and select by a composite (real floor p50 <= 0.01 AND max
+      adjacent-pair margin) instead of min val_total; fall-back = two-phase schedule (semantic-first early stop,
+      then embedding-only). OWNER DECISIONS at review: (a) schedule the
       capture session (tooling ready, pre-approved); (b) accept floor-aware checkpoint selection vs two-phase
       training; (c) whether the production floor gate may instead rely on the geometric crop (parent's standing
       pipeline) if (b) underdelivers.)
