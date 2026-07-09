@@ -10,6 +10,7 @@ experiments/
 # Gate-run side outputs (regenerable; the JSON per run is the record)
 reports/*.log
 reports/previews/
+reports/views/
 
 # Editor/OS noise
 .vscode/
