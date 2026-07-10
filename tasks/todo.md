@@ -90,11 +90,20 @@ stops for human review.
       synthetic too (obj_iou 0.9572 vs 0.9285, recall 0.972 vs 0.951). Also checked: the user-suspected fixed
       bg:object sampling ratio was real in the LEGACY pipeline (65% balanced) but is gone since wave-3 voxel
       sampling (measured fg fraction: synthetic 0.01-0.36 vs real 0.08-0.26, overlapping).
+      2026-07-10 UPDATE 5 - WAVE-5-MINUS-PILES RUN (capture session blocked; run ..._wave4b_20260710_073248,
+      cwnone 20 ep with per-epoch snapshots + composite selection - machinery validated end-to-end): the full
+      per-epoch matrix (reports/wave4b_cwnone_selection.json) quantifies the gate conflict definitively. Wave-3
+      IoU >= 0.97 window: ep >= ~15-20 (curve 0.9178 ep1 -> 0.9572 ep4 -> 0.9583 ep7 -> 0.9773 ep20). Floor
+      <= ~gate window: ep <= 7 (floor_mean 0.35-0.43; frames 0002/0003 AT gate at ep1: 0.017/0.000) and decays to
+      0.95+ by ep15. AUC >= 0.85: ep >= ~2. THE WINDOWS ARE DISJOINT with current data - no single epoch passes
+      all 3.2 gates; frame 0005's floor stays ~0.98 at every epoch (appearance variety missing). Best deployment
+      candidate today = ep20 (wave-3 0.9773, AUC 0.91, floor via production geometric gate); best 3.2-gates
+      candidate = none. Unlocks: (a) capture session real variety (floor wash-out is driven by 4-unique-frames
+      memorized early), (b) two-phase schedule (semantic-first convergence, then embedding with trunk slowed).
       WAVE-5 RECIPE RECOMMENDATION (for the run after the capture session): wave4b root + removal-diff pile
-      samples, embedding_weight 0.5, P8 off, class_weight_mode NONE (confirm at 20 ep within the wave-5 run
-      itself), 20 epochs, SAVE PER-EPOCH CHECKPOINTS and select by a composite (real floor p50 <= 0.01 AND max
-      adjacent-pair margin) instead of min val_total; fall-back = two-phase schedule (semantic-first early stop,
-      then embedding-only). OWNER DECISIONS at review: (a) schedule the
+      samples, embedding_weight 0.5, P8 off, class_weight_mode NONE, 20 epochs, per-epoch snapshots
+      (scripts/snapshot_epochs.py) + composite selection (scripts/select_checkpoint.py, now including the wave-3
+      gate as a filter); fall-back = two-phase schedule (semantic-first early stop, then embedding-only). OWNER DECISIONS at review: (a) schedule the
       capture session (tooling ready, pre-approved); (b) accept floor-aware checkpoint selection vs two-phase
       training; (c) whether the production floor gate may instead rely on the geometric crop (parent's standing
       pipeline) if (b) underdelivers.)
