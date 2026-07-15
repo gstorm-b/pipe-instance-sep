@@ -477,6 +477,147 @@ def cluster_fused(
 
 
 @dataclass(frozen=True)
+class CanonicalClusteringConfig:
+    """Tier-3 spike decoder: instances by rigid-pose consensus over dense
+    canonical correspondences (each point predicts its object-frame coords;
+    a sequential RANSAC finds groups explained by one rigid transform)."""
+
+    object_probability_threshold: float = 0.5
+    object_diameter_m: float = 0.1391   # canonical inputs are diameter-normalized
+    inlier_m: float = 0.008             # |T(canonical) - camera| residual gate
+    min_inliers: int = 150
+    ransac_iterations: int = 400
+    refine_rounds: int = 2
+    max_instances: int = 40
+    score_subsample: int = 4000         # score hypotheses on a subset for speed
+    seed: int = 7
+
+    @classmethod
+    def from_mapping(cls, value: dict[str, Any] | None) -> "CanonicalClusteringConfig":
+        config = value or {}
+        return cls(
+            object_probability_threshold=float(config.get("object_probability_threshold", cls.object_probability_threshold)),
+            object_diameter_m=float(config.get("object_diameter_m", cls.object_diameter_m)),
+            inlier_m=float(config.get("inlier_m", cls.inlier_m)),
+            min_inliers=int(config.get("min_inliers", cls.min_inliers)),
+            ransac_iterations=int(config.get("ransac_iterations", cls.ransac_iterations)),
+            refine_rounds=int(config.get("refine_rounds", cls.refine_rounds)),
+            max_instances=int(config.get("max_instances", cls.max_instances)),
+            score_subsample=int(config.get("score_subsample", cls.score_subsample)),
+            seed=int(config.get("seed", cls.seed)),
+        )
+
+
+def _kabsch(source: np.ndarray, target: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None:
+    """Rigid (R, t) minimizing ||R @ source + t - target||; None if degenerate."""
+
+    source_center = source.mean(axis=0)
+    target_center = target.mean(axis=0)
+    src = source - source_center
+    dst = target - target_center
+    h = src.T @ dst
+    try:
+        u, s, vt = np.linalg.svd(h)
+    except np.linalg.LinAlgError:
+        return None
+    # A 3-point sample always has rank <= 2 (planar) - that is fine for
+    # Kabsch with the det correction. Reject only COLINEAR samples (rank 1).
+    if s[1] < 1e-12:
+        return None
+    d = np.sign(np.linalg.det(vt.T @ u.T))
+    correction = np.diag([1.0, 1.0, d])
+    rotation = vt.T @ correction @ u.T
+    translation = target_center - rotation @ source_center
+    return rotation, translation
+
+
+def cluster_canonical(
+    points_camera: np.ndarray,
+    object_probabilities: np.ndarray,
+    canonical: np.ndarray,
+    config: CanonicalClusteringConfig | dict[str, Any] | None = None,
+) -> dict[str, np.ndarray | int | float | str]:
+    """Sequential RANSAC pose-consensus decoding of canonical correspondences.
+
+    Same output contract as `cluster_voted_centers`. Also returns the fitted
+    per-instance poses (`instance_poses`: id -> 4x4 canonical->camera).
+    """
+
+    cfg = config if isinstance(config, CanonicalClusteringConfig) else CanonicalClusteringConfig.from_mapping(config)
+    points = np.asarray(points_camera, dtype=np.float64)
+    probabilities = np.asarray(object_probabilities, dtype=np.float32)
+    canon = np.asarray(canonical, dtype=np.float64) * cfg.object_diameter_m
+    if canon.shape != points.shape or probabilities.shape[0] != points.shape[0]:
+        raise ValueError("points, canonical and probabilities must share length")
+
+    rng = np.random.default_rng(cfg.seed)
+    labels = np.zeros(points.shape[0], dtype=np.int64)
+    object_mask = probabilities >= cfg.object_probability_threshold
+    remaining = np.flatnonzero(object_mask)
+    poses: dict[int, list[list[float]]] = {}
+    next_id = 1
+
+    while remaining.size >= cfg.min_inliers and next_id <= cfg.max_instances:
+        if remaining.size > cfg.score_subsample:
+            score_idx = rng.choice(remaining, size=cfg.score_subsample, replace=False)
+        else:
+            score_idx = remaining
+        score_pts = points[score_idx]
+        score_canon = canon[score_idx]
+
+        best_count, best_rt = 0, None
+        for _ in range(cfg.ransac_iterations):
+            sample = rng.choice(remaining, size=3, replace=False)
+            fit = _kabsch(canon[sample], points[sample])
+            if fit is None:
+                continue
+            rotation, translation = fit
+            residual = np.linalg.norm(score_canon @ rotation.T + translation - score_pts, axis=1)
+            count = int((residual < cfg.inlier_m).sum())
+            if count > best_count:
+                best_count, best_rt = count, (rotation, translation)
+                if best_count > 0.6 * score_idx.size:
+                    break
+        if best_rt is None:
+            break
+        # Estimated full-count from the scored subset.
+        scale = remaining.size / score_idx.size
+        if best_count * scale < cfg.min_inliers:
+            break
+
+        rotation, translation = best_rt
+        inliers = remaining
+        for _ in range(max(cfg.refine_rounds, 1)):
+            residual = np.linalg.norm(canon[remaining] @ rotation.T + translation - points[remaining], axis=1)
+            inliers = remaining[residual < cfg.inlier_m]
+            if inliers.size < 3:
+                break
+            fit = _kabsch(canon[inliers], points[inliers])
+            if fit is None:
+                break
+            rotation, translation = fit
+        if inliers.size < cfg.min_inliers:
+            break
+
+        labels[inliers] = next_id
+        pose = np.eye(4)
+        pose[:3, :3] = rotation
+        pose[:3, 3] = translation
+        poses[next_id] = pose.tolist()
+        remaining = np.setdiff1d(remaining, inliers, assume_unique=False)
+        next_id += 1
+
+    return {
+        "instance_labels": labels,
+        "object_mask": object_mask,
+        "raw_cluster_labels": np.where(labels > 0, labels, -1),
+        "cluster_count": next_id - 1,
+        "instance_poses": poses,
+        "object_diameter_m": cfg.object_diameter_m,
+    }
+
+
+@dataclass(frozen=True)
 class InstanceMetricConfig:
     instance_iou_threshold: float = 0.5
     ignore_gt_instances_below_points: int = 32

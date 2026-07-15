@@ -180,14 +180,19 @@ class ModelRunner:
             probabilities = torch.softmax(outputs["semantic_logits"], dim=-1).squeeze(0).cpu().numpy()
             offsets = outputs["offsets"].squeeze(0).cpu().numpy().astype(np.float32)
             embeddings = outputs["embeddings"].squeeze(0).cpu().numpy().astype(np.float32)
+            canonical = (outputs["canonical"].squeeze(0).cpu().numpy().astype(np.float32)
+                         if "canonical" in outputs else None)
         forward_ms = (time.perf_counter() - t0) * 1000.0
         object_probabilities = probabilities[:, 1] if self.num_classes > 1 else np.zeros(len(probabilities))
-        return {
+        result = {
             "object_probabilities": object_probabilities.astype(np.float32),
             "offsets": offsets,
             "embeddings": embeddings,
             "forward_ms": forward_ms,
         }
+        if canonical is not None:
+            result["canonical"] = canonical
+        return result
 
 
 def cluster_with_method(
@@ -215,6 +220,12 @@ def cluster_with_method(
             forward["offsets"],
             forward["embeddings"],
             params,
+        )
+    elif method == "canonical":
+        if "canonical" not in forward:
+            raise ValueError("checkpoint has no canonical head (with_canonical_head=false)")
+        result = clustering_module.cluster_canonical(
+            points_normalized, forward["object_probabilities"], forward["canonical"], params
         )
     else:
         raise ValueError(f"unknown clustering method: {method}")
@@ -547,7 +558,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tag", required=True, help="Report name -> reports/<tag>.json")
     parser.add_argument("--checkpoint", help="Checkpoint to evaluate. Omit for baseline mode (frozen parent checkpoints).")
-    parser.add_argument("--method", default="voting", choices=("voting", "embedding", "fusion"))
+    parser.add_argument("--method", default="voting", choices=("voting", "embedding", "fusion", "canonical"))
     parser.add_argument("--method-params", default=None, help="JSON dict of clustering overrides, e.g. '{\"w_xyz\": 0.5}'.")
     parser.add_argument("--synthetic-dataset", default="wave3_raycast", help="config.yaml datasets key for the synthetic section.")
     parser.add_argument("--split", default="test", choices=("train", "val", "test"))

@@ -15,6 +15,11 @@ class InstanceSegLossConfig:
     semantic_weight: float = 1.0
     offset_weight: float = 1.0
     embedding_weight: float = 0.1
+    # Tier-3 spike: smooth-L1 on per-point canonical (object-frame,
+    # diameter-normalized) coordinates; active only when the batch carries
+    # `canonical_targets` + `canonical_valid` and the model has the head.
+    canonical_weight: float = 0.0
+    canonical_smooth_l1_beta: float = 0.02
     offset_smooth_l1_beta: float = 0.01
     delta_var: float = 0.5
     delta_dist: float = 1.5
@@ -37,6 +42,8 @@ class InstanceSegLossConfig:
             semantic_weight=float(loss_config.get("semantic_weight", cls.semantic_weight)),
             offset_weight=float(loss_config.get("offset_weight", cls.offset_weight)),
             embedding_weight=float(loss_config.get("embedding_weight", cls.embedding_weight)),
+            canonical_weight=float(loss_config.get("canonical_weight", cls.canonical_weight)),
+            canonical_smooth_l1_beta=float(loss_config.get("canonical_smooth_l1_beta", cls.canonical_smooth_l1_beta)),
             offset_smooth_l1_beta=float(loss_config.get("offset_smooth_l1_beta", cls.offset_smooth_l1_beta)),
             delta_var=float(loss_config.get("delta_var", cls.delta_var)),
             delta_dist=float(loss_config.get("delta_dist", cls.delta_dist)),
@@ -78,23 +85,42 @@ class PointNet2InstanceLoss(nn.Module):
         offset_loss = self._offset_loss(pred_offsets, target_offsets, valid_instance_mask, batch)
         embedding_parts = self._embedding_loss(embeddings, instance_labels, valid_instance_mask)
         embedding_loss = embedding_parts["embedding_loss"]
+        canonical_loss = self._canonical_loss(outputs, batch)
 
         total_loss = (
             self.config.semantic_weight * semantic_loss
             + self.config.offset_weight * offset_loss
             + self.config.embedding_weight * embedding_loss
+            + self.config.canonical_weight * canonical_loss
         )
         report = {
             "total_loss": total_loss,
             "semantic_loss": semantic_loss,
             "offset_loss": offset_loss,
             "embedding_loss": embedding_loss,
+            "canonical_loss": canonical_loss,
             "offset_l1_object": self._offset_l1(pred_offsets, target_offsets, valid_instance_mask),
             **self._near_far_offset_l1(pred_offsets, target_offsets, valid_instance_mask),
             **embedding_parts,
         }
         report["embedding_weighted_loss"] = self.config.embedding_weight * embedding_loss
         return report
+
+    def _canonical_loss(self, outputs: dict[str, torch.Tensor], batch: dict[str, Any]) -> torch.Tensor:
+        anchor = outputs["offsets"]  # for a correctly-typed zero on any device
+        if (
+            self.config.canonical_weight <= 0
+            or "canonical" not in outputs
+            or "canonical_targets" not in batch
+        ):
+            return anchor.sum() * 0.0
+        pred = outputs["canonical"]
+        targets = batch["canonical_targets"].to(device=pred.device, dtype=pred.dtype)
+        valid = batch["canonical_valid"].to(device=pred.device, dtype=torch.bool)
+        if not bool(valid.any()):
+            return pred.sum() * 0.0
+        per_coord = F.smooth_l1_loss(pred, targets, reduction="none", beta=self.config.canonical_smooth_l1_beta)
+        return per_coord.mean(dim=-1)[valid].mean()
 
     def _semantic_weights_for(self, semantic_logits: torch.Tensor) -> torch.Tensor | None:
         if self.semantic_class_weights is None:

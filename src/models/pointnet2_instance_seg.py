@@ -48,11 +48,13 @@ class PointNet2InstanceSeg(nn.Module):
         dropout: float = 0.4,
         embedding_dim: int = 8,
         ops_backend: str = "pure_torch",
+        with_canonical_head: bool = False,
     ) -> None:
         super().__init__()
         self.num_classes = int(num_classes)
         self.input_channels = int(input_channels)
         self.embedding_dim = int(embedding_dim)
+        self.with_canonical_head = bool(with_canonical_head)
         self.backbone = PointNet2Backbone(
             input_channels=input_channels,
             sa_npoints=sa_npoints,
@@ -64,17 +66,24 @@ class PointNet2InstanceSeg(nn.Module):
         self.semantic_head = point_head(feature_channels, num_classes, dropout=dropout)
         self.offset_head = point_head(feature_channels, 3, dropout=dropout)
         self.embedding_head = point_head(feature_channels, embedding_dim, dropout=dropout)
+        if self.with_canonical_head:
+            # Tier-3 spike: per-point coordinates in the SKU's canonical
+            # (object) frame, normalized by the model diameter.
+            self.canonical_head = point_head(feature_channels, 3, dropout=dropout)
 
     def forward(self, point_features: torch.Tensor) -> dict[str, torch.Tensor]:
         features = self.backbone(point_features)
         semantic_logits = self.semantic_head(features).transpose(1, 2).contiguous()
         offsets = self.offset_head(features).transpose(1, 2).contiguous()
         embeddings = self.embedding_head(features).transpose(1, 2).contiguous()
-        return {
+        outputs = {
             "semantic_logits": semantic_logits,
             "offsets": offsets,
             "embeddings": embeddings,
         }
+        if self.with_canonical_head:
+            outputs["canonical"] = self.canonical_head(features).transpose(1, 2).contiguous()
+        return outputs
 
 
 def build_pointnet2_instance_seg_from_config(config: dict) -> PointNet2InstanceSeg:
@@ -89,4 +98,5 @@ def build_pointnet2_instance_seg_from_config(config: dict) -> PointNet2InstanceS
         dropout=float(model_config.get("dropout", 0.4)),
         embedding_dim=int(model_config.get("embedding_dim", 8)),
         ops_backend=str(model_config.get("ops_backend", "pure_torch")),
+        with_canonical_head=bool(model_config.get("with_canonical_head", False)),
     )
