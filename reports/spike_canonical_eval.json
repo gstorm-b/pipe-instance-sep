@@ -1,0 +1,279 @@
+{
+  "tag": "spike_canonical_eval",
+  "timestamp": "2026-07-15T21:55:20",
+  "checkpoint": "experiments/spike_canonical_20260715_205547/checkpoints/epoch_10.pt",
+  "diameter_m": 0.1391,
+  "synthetic": [
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_dense30__sample_000011",
+      "canonical_err_mm_p50": 30.91,
+      "kabsch_mm_p50": 22.98,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_dense30__sample_000014",
+      "canonical_err_mm_p50": 29.08,
+      "kabsch_mm_p50": 23.9,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_dense30__sample_000017",
+      "canonical_err_mm_p50": 26.22,
+      "kabsch_mm_p50": 22.37,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_dense30__sample_000039",
+      "canonical_err_mm_p50": 34.02,
+      "kabsch_mm_p50": 22.97,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_dense30__sample_000040",
+      "canonical_err_mm_p50": 35.48,
+      "kabsch_mm_p50": 21.41,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_dense30__sample_000043",
+      "canonical_err_mm_p50": 30.27,
+      "kabsch_mm_p50": 21.96,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_dense30__sample_000057",
+      "canonical_err_mm_p50": 34.35,
+      "kabsch_mm_p50": 21.35,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_medium12__sample_000007",
+      "canonical_err_mm_p50": 31.99,
+      "kabsch_mm_p50": 19.66,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_medium12__sample_000018",
+      "canonical_err_mm_p50": 34.24,
+      "kabsch_mm_p50": 24.33,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_medium12__sample_000024",
+      "canonical_err_mm_p50": 27.49,
+      "kabsch_mm_p50": 22.95,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_medium12__sample_000028",
+      "canonical_err_mm_p50": 29.38,
+      "kabsch_mm_p50": 23.7,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave4_sgm",
+      "sample": "bending_pipe_stereo_medium12__sample_000034",
+      "canonical_err_mm_p50": 29.77,
+      "kabsch_mm_p50": 22.28,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000000",
+      "canonical_err_mm_p50": 18.68,
+      "kabsch_mm_p50": 16.0,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000007",
+      "canonical_err_mm_p50": 20.82,
+      "kabsch_mm_p50": 19.85,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000013",
+      "canonical_err_mm_p50": 19.67,
+      "kabsch_mm_p50": 25.33,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000019",
+      "canonical_err_mm_p50": 17.52,
+      "kabsch_mm_p50": 17.68,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000022",
+      "canonical_err_mm_p50": 24.58,
+      "kabsch_mm_p50": 22.86,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000029",
+      "canonical_err_mm_p50": 26.35,
+      "kabsch_mm_p50": 27.08,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000034",
+      "canonical_err_mm_p50": 25.19,
+      "kabsch_mm_p50": 26.02,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000046",
+      "canonical_err_mm_p50": 27.81,
+      "kabsch_mm_p50": 22.39,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000073",
+      "canonical_err_mm_p50": 19.78,
+      "kabsch_mm_p50": 19.83,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000079",
+      "canonical_err_mm_p50": 21.2,
+      "kabsch_mm_p50": 20.4,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000087",
+      "canonical_err_mm_p50": 27.43,
+      "kabsch_mm_p50": 23.98,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    },
+    {
+      "dataset": "wave3_raycast",
+      "sample": "bending_pipe_10__sample_000088",
+      "canonical_err_mm_p50": 19.71,
+      "kabsch_mm_p50": 21.45,
+      "consensus_recall": 0.0,
+      "consensus_miou": 0.0,
+      "consensus_pred": 0
+    }
+  ],
+  "real": [
+    {
+      "frame": "0000",
+      "kabsch_mm_p50": 30.67,
+      "kabsch_per_instance": [
+        29.8,
+        36.9,
+        33.6,
+        31.3,
+        3.8,
+        38.3,
+        30.1,
+        26.3
+      ],
+      "consensus_matched": 0,
+      "consensus_gt": 8,
+      "consensus_pred": 11,
+      "consensus_miou": 0.0
+    },
+    {
+      "frame": "0003",
+      "kabsch_mm_p50": 14.76,
+      "kabsch_per_instance": [
+        38.0,
+        14.8,
+        7.6
+      ],
+      "consensus_matched": 1,
+      "consensus_gt": 3,
+      "consensus_pred": 6,
+      "consensus_miou": 0.5013850331306458
+    },
+    {
+      "frame": "0005",
+      "kabsch_mm_p50": 11.17,
+      "kabsch_per_instance": [
+        8.9,
+        15.6,
+        11.2,
+        21.9,
+        18.9,
+        4.8,
+        10.4
+      ],
+      "consensus_matched": 0,
+      "consensus_gt": 7,
+      "consensus_pred": 22,
+      "consensus_miou": 0.0
+    }
+  ],
+  "synthetic_kabsch_mm_p50": 22.380000000000003,
+  "real_kabsch_mm_p50": 14.76,
+  "transfer_ratio": 0.66,
+  "ratio_gate": 1.5,
+  "verdict_transfer": true
+}

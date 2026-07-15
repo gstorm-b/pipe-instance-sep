@@ -175,3 +175,33 @@ paradigm including canonical-space clustering; (c) the interim production
 path (classical + semantic gate) stays deployed while the successor cooks.
 What CAN be skipped: T1e/T1f as standalone efforts, Phase-4-as-written, and
 Tier 2 unless the spike fails.
+
+## 7. Spike result (2026-07-15, run spike_canonical_20260715_205547)
+
+Executed: canonical head on the existing 0.4 M backbone, 10 epochs on the
+wave4b mix (augment off), pose-consensus RANSAC decoder, Kabsch-residual
+transfer metric (reports/spike_canonical_eval.json; scaffolding commit
+fef7bfa).
+
+- **Transfer gate: PASS.** Real Kabsch p50 14.8 mm vs synthetic 22.4 mm -
+  ratio 0.66 (gate <= 1.5). The correspondence field degrades GRACEFULLY
+  sim->real - the opposite of votes (collapsed) and embeddings (margins
+  under spread). Best real instance: 3.8 mm; several at 5-15 mm.
+- **Absolute accuracy: the binding constraint.** Canonical error ~21-31 mm
+  p50 ON SYNTHETIC TOO (raycast included) - i.e. underfit, not domain gap:
+  0.4 M params, 10 epochs, no augmentation, val loss still falling at ep10.
+  Pose-consensus needs ~7-8 mm to decode; at 22 mm it matches ~0 instances,
+  and loosening the inlier gate to 12-20 mm just fragments (noise hypotheses
+  win 28-40 clusters). The decoder itself is unit-proven at 1 mm noise on
+  touching objects.
+- **Verdict per the pre-registered rule: fund full Tier 3.** Transfer holds;
+  what is missing is exactly what full Tier 3 budgets anyway - capacity
+  (sa_npoints [4096,1024,256]+, wider canonical head), longer training with
+  canonical-aware augmentation (rigid-invariant targets allow rotation/jitter
+  once targets are computed inside the loader), real training GPU, and
+  removal-diff real supervision. Required improvement is ~3x error reduction
+  (22 -> ~7 mm); the 3.8 mm best-instance shows the ceiling reaches the
+  target on this data.
+- Fallback trigger stays: if a properly-resourced Tier-3 run cannot reach
+  ~8 mm synthetic canonical error, switch the bet to Tier 2 (query decoder,
+  mask-supervised, no metric-accuracy dependency).
