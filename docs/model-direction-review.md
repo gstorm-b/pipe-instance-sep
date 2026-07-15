@@ -129,3 +129,49 @@ MX150 dev box (Tier 1 trains locally; Tier 2/3 need a real training GPU -
 flag as a resourcing decision for the owner); plan governance (Tier 1 =
 recipe/loss iteration inside Phase 3's spirit; Tier 2/3 = re-plan with owner
 per Checkpoint rules).
+
+## 6. Addendum (2026-07-10): committing long-term - should Tier 3 come first?
+
+Owner question: if the model is being rebuilt for the long term anyway, skip
+Tiers 1-2 and start at Tier 3?
+
+New facts checked:
+- `bending_pipe` symmetry group is IDENTITY (parent manifest + 
+  `resolve_symmetry_matrices('bending_pipe')` -> (1,3,3)). The bent shape
+  breaks all symmetries, so canonical coordinates are well-defined - the
+  single biggest technical risk of NOCS-style regression does not apply to
+  this SKU. (It returns when curve/long onboard - budget symmetry-aware
+  min-over-group losses then.)
+- Canonical GT is free at scale: per-point canonical coords derive from the
+  generator's instance poses (synthetic, unlimited) and from removal-diff
+  masks + CAD ICP (real; the parent's `label` mode already ICP-fits).
+- T1d (axis voting) is a strict special case of Tier 3: the medial-axis
+  coordinate IS a 1-D canonical coordinate. Committing to Tier 3 absorbs it.
+
+Recommendation: **commit to Tier 3 as the destination, but do not big-bang
+it - gate it the way this project gates everything.** Every plausible
+"this signal should transfer to real" argument here has been wrong in some
+measurable way (votes: fully; embeddings: adjacent pairs; floor: schedule).
+"Correspondences are local, so they transfer" is the same class of argument.
+The cheap gate:
+
+- **Tier-3 feasibility spike (~2-4 days, runs on the MX150).** Add a
+  3-channel canonical-coordinate head to the EXISTING 0.4 M backbone (this
+  repo owns the model file), smooth-L1 on object points only, train on the
+  wave4b mix, and measure on real 0000/0003 with the existing probes:
+  (a) per-point canonical error real-vs-synthetic (transfer ratio),
+  (b) matched-vs-classical after clustering in [canonical, xyz] space
+  (the method plugs into run_gates' dispatch as `canonical`).
+  PASS (real error <= ~1.5x synthetic, matched >= embedding baseline) ->
+  fund full Tier 3: capacity bump, RANSAC/CAD-fit decoding, pose-stage
+  unification, proper training GPU. FAIL -> the long-term bet moves to
+  Tier 2 (query decoder needs only mask supervision, which removal-diff
+  provides directly and which is immune to per-point-signal blur).
+
+What NOT to skip even under a Tier-3-first plan: (a) the capture session -
+every tier trains and evaluates on that data; (b) T1a/T1b (distance-weighted
+push, background regularization) - days-scale, improve any per-point
+paradigm including canonical-space clustering; (c) the interim production
+path (classical + semantic gate) stays deployed while the successor cooks.
+What CAN be skipped: T1e/T1f as standalone efforts, Phase-4-as-written, and
+Tier 2 unless the spike fails.
